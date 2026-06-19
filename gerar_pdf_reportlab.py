@@ -76,8 +76,6 @@ def criar_pdf():
     elements.append(Paragraph("Aurora Siger", style_titulo))
     elements.append(Spacer(1, 1*cm))
     elements.append(Paragraph("<b>Relatório Técnico Completo</b>", ParagraphStyle('center', parent=styles['Normal'], alignment=TA_CENTER, fontSize=12)))
-    elements.append(Spacer(1, 0.5*cm))
-    elements.append(Paragraph("Data: 2026-06-19", ParagraphStyle('center', parent=styles['Normal'], alignment=TA_CENTER, fontSize=10)))
     elements.append(PageBreak())
     
     # ÍNDICE
@@ -134,7 +132,7 @@ def criar_pdf():
         ['Produção de Oxigênio', '45 kWh', '5', '60', 'Ativo'],
     ]
     
-    t = Table(dados_tabela, colWidths=[3*cm, 2*cm, 1.5*cm, 2*cm, 1.5*cm])
+    t = Table(dados_tabela, colWidths=[3.5*cm, 2.2*cm, 1.8*cm, 2.2*cm, 1.8*cm])
     t.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5490')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -319,7 +317,7 @@ def criar_pdf():
     elements.append(Spacer(1, 0.2*cm))
     
     elements.append(Paragraph(
-        "📹 https://www.youtube.com/watch?v=VIDEO_ID",
+        "📹 https://youtu.be/vI8d3nzVJB8",
         ParagraphStyle('link', parent=styles['Normal'], fontSize=11, textColor=colors.blue, alignment=TA_CENTER)
     ))
     
@@ -331,12 +329,6 @@ def criar_pdf():
     ))
     
     elements.append(Spacer(1, 1*cm))
-    
-    # RODAPÉ
-    elements.append(Paragraph(
-        "Relatório Preparado em 2026-06-19 | Sistema SIGIC v1.0 | Status: Operacional ✓",
-        ParagraphStyle('footer', parent=styles['Normal'], fontSize=9, alignment=TA_CENTER, textColor=colors.grey)
-    ))
     
     # Construir PDF
     doc.build(elements)
