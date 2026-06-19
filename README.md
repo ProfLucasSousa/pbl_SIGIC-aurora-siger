@@ -32,6 +32,43 @@ O sistema utiliza grafos, estruturas de dados, algoritmos de busca e caminho mí
 - DFS
 - Dijkstra
 
+## Diagrama da Rede da Colônia
+
+```mermaid
+graph TD
+
+A[Armazenamento de Energia]
+B[Habitação]
+C[Centro de Controle]
+D[Agricultura]
+E[Laboratório Científico]
+F[Comunicação]
+G[Suporte Médico]
+H[Produção de Oxigênio]
+
+A -->|4| B
+A -->|3| C
+A -->|6| D
+
+B -->|2| G
+B -->|3| H
+
+C -->|2| F
+C -->|5| E
+
+D -->|4| H
+D -->|6| E
+
+E -->|3| F
+
+F -->|2| C
+
+G -->|2| B
+
+H -->|3| B
+H -->|4| D
+```
+
 ## Como executar
 
 ```bash

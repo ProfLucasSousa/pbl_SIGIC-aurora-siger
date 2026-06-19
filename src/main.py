@@ -1,8 +1,17 @@
 # SIGIC - Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia
 # Aurora Siger
+# 
+# Este sistema gerencia a infraestrutura de uma colônia extraterrestre, incluindo:
+# - Monitoramento de módulos e sua energia
+# - Cálculo de rotas otimizadas para distribuição de energia
+# - Simulação e previsão de consumo energético
+# - Análise de conectividade da rede
 
 import heapq
 
+# Dicionário com os dados de cada módulo da colônia
+# Cada módulo possui: consumo (energia/hora), prioridade, capacidade de armazenamento,
+# tipo de comunicação e status operacional
 modulos = {
     "Habitação": {
         "consumo": 35,
@@ -62,8 +71,9 @@ modulos = {
     }
 }
 
-# Grafo com lista de adjacência
-# Cada tupla representa: (módulo conectado, peso da conexão)
+# ESTRUTURA DE CONECTIVIDADE DA REDE
+# Grafo com lista de adjacência representando as conexões entre módulos
+# Cada tupla (módulo conectado, peso da conexão) indica o custo/distância da transmissão de energia
 grafo = {
     "Armazenamento de Energia": [
         ("Habitação", 4),
@@ -99,6 +109,10 @@ grafo = {
 
 modulos_lista = list(modulos.keys())
 
+# MATRIZ DE ADJACÊNCIA
+# Representação em matriz da conectividade entre módulos
+# Facilita cálculos de teoria de grafos e análise de conectividade
+# Valores 0 indicam ausência de conexão direta; valores > 0 indicam o peso da conexão
 matriz_adjacencia = [
     [0, 4, 3, 6, 0, 0, 0, 0],
     [4, 0, 0, 0, 0, 0, 2, 3],
@@ -110,14 +124,17 @@ matriz_adjacencia = [
     [0, 3, 0, 4, 0, 0, 0, 0]
 ]
 
+# Definição de conexões que são fundamentais para o funcionamento da colônia
 conexoes_fixas = (
     ("Armazenamento de Energia", "Centro de Controle", 3),
     ("Habitação", "Suporte Médico", 2),
     ("Habitação", "Produção de Oxigênio", 3)
 )
 
+# ============ FUNÇÕES DE VISUALIZAÇÃO E CONSULTA ============
 
 def visualizar_rede():
+    """Exibe a topologia da rede de módulos mostrando todas as conexões e seus pesos."""
     print("\n===== REDE DA COLÔNIA =====")
     for origem, conexoes in grafo.items():
         print(f"\n{origem}:")
@@ -126,6 +143,7 @@ def visualizar_rede():
 
 
 def consultar_modulo():
+    """Permite consultar os detalhes (consumo, prioridade, status) de um módulo específico."""
     nome = input("Digite o nome do módulo: ")
 
     if nome in modulos:
@@ -136,7 +154,11 @@ def consultar_modulo():
         print("Módulo não encontrado.")
 
 
+# ============ ALGORITMOS DE BUSCA EM GRAFOS ============
+
 def bfs(inicio):
+    """BFS (Busca em Largura) - Explora a rede nível por nível a partir de um módulo inicial.
+    Útil para encontrar o caminho mais curto em grafos não ponderados."""
     visitados = []
     fila = [inicio]
 
@@ -154,6 +176,8 @@ def bfs(inicio):
 
 
 def dfs(inicio, visitados=None):
+    """DFS (Busca em Profundidade) - Explora a rede em profundidade a partir de um módulo inicial.
+    Útil para detectar ciclos e explorar estruturas profundas da rede."""
     if visitados is None:
         visitados = []
 
@@ -167,18 +191,26 @@ def dfs(inicio, visitados=None):
 
 
 def dijkstra(origem, destino):
+    """Algoritmo de Dijkstra - Encontra o caminho com menor custo entre dois módulos.
+    Essencial para otimizar rotas de distribuição de energia minimizando perdas.
+    
+    Retorna: (caminho, distância_total)
+    """
+    # Inicializa distâncias com infinito e rastreia o módulo anterior no caminho
     distancias = {modulo: float("inf") for modulo in grafo}
     anteriores = {modulo: None for modulo in grafo}
 
     distancias[origem] = 0
-    fila = [(0, origem)]
+    fila = [(0, origem)]  # Fila de prioridade com (distância, módulo)
 
+    # Processa módulos em ordem de distância (processando os mais próximos primeiro)
     while fila:
         distancia_atual, atual = heapq.heappop(fila)
 
         if atual == destino:
             break
 
+        # Relaxamento das arestas: atualiza distâncias se encontrar caminho melhor
         for vizinho, peso in grafo[atual]:
             nova_distancia = distancia_atual + peso
 
@@ -187,6 +219,7 @@ def dijkstra(origem, destino):
                 anteriores[vizinho] = atual
                 heapq.heappush(fila, (nova_distancia, vizinho))
 
+    # Reconstrói o caminho do destino até a origem
     caminho = []
     atual = destino
 
@@ -197,11 +230,16 @@ def dijkstra(origem, destino):
     return caminho, distancias[destino]
 
 
+# ============ FUNÇÕES DE SIMULAÇÃO ENERGÉTICA ============
+
 def perda_energetica(distancia, taxa_perda=2):
+    """Calcula a perda de energia durante a transmissão através da rede.
+    Maior distância = maior perda. Taxa padrão: 2 unidades de perda por unidade de distância."""
     return distancia * taxa_perda
 
 
 def consumo_total():
+    """Calcula o consumo total de energia de todos os módulos ativos da colônia."""
     total = 0
 
     for dados in modulos.values():
@@ -212,7 +250,9 @@ def consumo_total():
 
 
 def simular_energia():
-    geracao = 220
+    """Simula o estado atual da energia da colônia comparando geração vs consumo.
+    Emite alertas se o consumo supera a capacidade de geração."""
+    geracao = 220  # Capacidade de geração em unidades de energia
     consumo = consumo_total()
     reserva = modulos["Armazenamento de Energia"]["armazenamento"]
 
@@ -221,6 +261,7 @@ def simular_energia():
     print(f"Consumo total: {consumo}")
     print(f"Reserva energética: {reserva}")
 
+    # Análise do balanço energético
     if consumo > geracao:
         print("ALERTA: consumo maior que geração.")
         print("Ação: reduzir módulos de baixa prioridade.")
@@ -231,10 +272,14 @@ def simular_energia():
 
 
 def crescimento_consumo(consumo_inicial, taxa, tempo):
+    """Modelo matemático linear de crescimento de consumo.
+    Fórmula: C(t) = C₀ + k·t, onde C₀ é consumo inicial, k é taxa de crescimento, t é tempo."""
     return consumo_inicial + taxa * tempo
 
 
 def simulacao_modelagem():
+    """Projeta o consumo futuro de energia usando um modelo linear.
+    Permite planejar upgrades de infraestrutura energética."""
     print("\n===== MODELAGEM MATEMÁTICA =====")
     print("Função usada: C(t) = C0 + k.t")
     print("C(t): consumo no tempo")
@@ -242,9 +287,10 @@ def simulacao_modelagem():
     print("k: taxa de crescimento")
     print("t: tempo")
 
+    # Calcula projeção de consumo para os próximos períodos
     consumo_inicial = consumo_total()
-    taxa = 8
-    tempo = 5
+    taxa = 8  # Unidades de energia por período
+    tempo = 5  # Períodos futuros
 
     resultado = crescimento_consumo(consumo_inicial, taxa, tempo)
 
@@ -253,6 +299,7 @@ def simulacao_modelagem():
     print(f"Tempo analisado: {tempo}")
     print(f"Consumo futuro estimado: {resultado}")
 
+    # Avisa se a projeção exceder capacidade de geração
     if resultado > 220:
         print("ALERTA: será necessário otimizar o uso de energia.")
     else:
@@ -260,6 +307,8 @@ def simulacao_modelagem():
 
 
 def detectar_conexoes_criticas():
+    """Identifica módulos com pouquíssimas conexões, que são pontos críticos de falha.
+    Se estes módulos falharem, podem isolar partes da rede."""
     print("\n===== CONEXÕES CRÍTICAS =====")
 
     for origem, conexoes in grafo.items():
@@ -270,6 +319,8 @@ def detectar_conexoes_criticas():
 
 
 def otimizar_rota_energia():
+    """Encontra a rota de energia mais eficiente do armazenamento até um módulo destino.
+    Minimiza perdas durante a transmissão."""
     origem = "Armazenamento de Energia"
     destino = input("Digite o destino da energia: ")
 
@@ -277,6 +328,7 @@ def otimizar_rota_energia():
         print("Destino inválido.")
         return
 
+    # Usa Dijkstra para encontrar o caminho com menor custo
     caminho, distancia = dijkstra(origem, destino)
     perda = perda_energetica(distancia)
 
@@ -289,6 +341,8 @@ def otimizar_rota_energia():
 
 
 def mostrar_matriz():
+    """Exibe a representação em matriz da conectividade entre módulos.
+    Útil para análise matemática da topologia da rede."""
     print("\n===== MATRIZ DE ADJACÊNCIA =====")
     print("Módulos:")
     for i, nome in enumerate(modulos_lista):
@@ -299,7 +353,10 @@ def mostrar_matriz():
         print(linha)
 
 
+# ============ INTERFACE DE MENU INTERATIVA ============
+
 def menu():
+    """Menu principal com todas as funcionalidades do sistema SIGIC."""
     while True:
         print("\n===== SIGIC - AURORA SIGER =====")
         print("1 - Visualizar rede da colônia")
@@ -358,4 +415,7 @@ def menu():
             print("Opção inválida.")
 
 
-menu()
+# ============ PONTO DE ENTRADA DO PROGRAMA ============
+if __name__ == "__main__":
+    """Inicia o Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia."""
+    menu()
